@@ -1,22 +1,15 @@
 using UnityEngine;
 
-public class Trap : MonoBehaviour
+public class Trap : Interactable
 {
-    [SerializeField] private int damage = 20;
-
-    private void OnTriggerEnter(Collider other)
+    protected override void Apply(PlayerController player)
     {
-        PlayerController player = other.GetComponent<PlayerController>();
+        player.Energy = player.Energy - amount;
+        base.Apply(player);
 
-        if (player != null)
+        if (!player.IsAlive)
         {
-            player.Energy = player.Energy - damage;
-            Debug.Log("Tuzaga dustun! -" + damage + "  Enerji: " + player.Energy);
-
-            if (!player.IsAlive)
-            {
-                Debug.Log("Enerji bitti. Oyun bitti!");
-            }
+            Debug.Log("Enerji bitti. Oyun bitti!");
         }
     }
 }
