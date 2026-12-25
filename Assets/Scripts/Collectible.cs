@@ -1,3 +1,4 @@
+// Normal C# class (not a MonoBehaviour). It only keeps the data of one item.
 public class Collectible
 {
     private string name;

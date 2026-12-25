@@ -1,9 +1,18 @@
 using UnityEngine;
 
-public class Interactable : MonoBehaviour
+// Abstract base class: it cannot be added to an object by itself.
+// It keeps the code that all children share.
+public abstract class Interactable : MonoBehaviour, IResettable
 {
     [SerializeField] protected int amount = 20;
-    [SerializeField] private bool destroyOnTouch = true;
+    [SerializeField] private bool hideOnTouch = true;
+
+    protected Vector3 startPosition;
+
+    protected virtual void Awake()
+    {
+        startPosition = transform.position;
+    }
 
     private void OnTriggerEnter(Collider other)
     {
@@ -12,16 +21,28 @@ public class Interactable : MonoBehaviour
         if (player != null)
         {
             Apply(player);
+            Debug.Log(gameObject.name + " touched. Energy: " + player.Energy);
 
-            if (destroyOnTouch)
+            if (hideOnTouch)
             {
-                Destroy(gameObject);
+                // Hidden, not destroyed, so ResetState can bring it back.
+                gameObject.SetActive(false);
             }
         }
     }
 
-    protected virtual void Apply(PlayerController player)
+    // Abstract: there is no default effect, every child must write its own.
+    protected abstract void Apply(PlayerController player);
+
+    // Virtual: the default is a slow turn, a child may override it.
+    public virtual void Animate()
     {
-        Debug.Log(gameObject.name + " dokundu. Enerji: " + player.Energy);
+        transform.Rotate(0f, 45f * Time.deltaTime, 0f);
+    }
+
+    public void ResetState()
+    {
+        transform.position = startPosition;
+        gameObject.SetActive(true);
     }
 }

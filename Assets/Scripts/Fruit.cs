@@ -1,19 +1,21 @@
 using UnityEngine;
 
+// Gives energy and score. It does not override Animate, so it uses the parent's turn.
 public class Fruit : Interactable
 {
-    [SerializeField] private string fruitName = "Elma";
+    [SerializeField] private string fruitName = "Apple";
 
     private Collectible data;
 
-    private void Start()
+    protected override void Awake()
     {
+        base.Awake();
         data = new Collectible(fruitName, amount);
     }
 
     protected override void Apply(PlayerController player)
     {
         player.Energy = player.Energy + data.Points;
-        base.Apply(player);
+        player.Board.Add(data);
     }
 }
